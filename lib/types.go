@@ -16,3 +16,15 @@ type CarModel struct {
 	Specifications Specification `json:"specifications"`
 	Image          string        `json:"image"`
 }
+
+type Manufacturer struct {
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	Country      string `json:"country"`
+	FoundingYear int    `json:"foundingYear"`
+}
+
+type Category struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
