@@ -22,6 +22,7 @@ func main() {
 
 func homeLander(w http.ResponseWriter, r *http.Request) {
 
-	fmt.Fprintln(w, "Fetch Car viewer API")
+	//fmt.Fprintln(w, "Fetch Car viewer API")
+	http.ServeFile(w, r, "static/index.html")
 
 }
