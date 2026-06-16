@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -42,6 +43,9 @@ func main() {
 	}
 
 	http.HandleFunc("/", homeLander)
+	http.HandleFunc("/api/cars", carsHandler)
+	http.HandleFunc("/api/manufacturers", manufacturersHandler)
+	http.HandleFunc("/api/categories", categoriesHandler)
 
 	port := ":8080"
 	fmt.Printf("Starting server on http://localhost%s\n", port)
@@ -59,5 +63,39 @@ func homeLander(w http.ResponseWriter, r *http.Request) {
 
 	//fmt.Fprintln(w, "Fetch Car viewer API")
 	http.ServeFile(w, r, "static/index.html")
+
+}
+
+func carsHandler(w http.ResponseWriter, r *http.Request) {
+
+	cars, err := lib.GetModel()
+	if err != nil {
+		http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(cars)
+
+}
+
+func manufacturersHandler(w http.ResponseWriter, r *http.Request) {
+	manufacturers, err := lib.GetManufacturers()
+	if err != nil {
+		http.Error(w, "Failed to fetch manufacturers", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(manufacturers)
+
+}
+
+func categoriesHandler(w http.ResponseWriter, r *http.Request) {
+	categories, err := lib.GetCategories()
+	if err != nil {
+		http.Error(w, "Failed to fetch categories", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(categories)
 
 }
