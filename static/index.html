@@ -46,6 +46,56 @@
                 border-radius: 4px;
                 margin-bottom: 10px;
             }
+
+            #side-panel-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+
+            #side-panel {
+                position: fixed;
+                top: 0;
+                right: -400px;
+                width: 350px;
+                height: 100%;
+                background: white;
+                box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+                transition: right 0.3s ease;
+                z-index: 1000;
+                padding: 20px;
+                overflow-y: auto;
+                box-sizing: border-box;
+            }
+
+            #side-panel.open {
+                right: 0;
+            }
+
+            .close-btn {
+                float: right;
+                cursor: pointer;
+                font-size: 1.5em;
+                border: none;
+                background: none;
+                color: #7f8c8d;
+            }
+
+            .detail-section {
+                margin-top: 20px;
+                text-align: left;
+            }
+
+            .detail-section h3 {
+                border-bottom: 2px solid #2c3e50;
+                padding-bottom: 5px;
+                color: #2c3e50;
+            }
         </style>
     </head>
     <body>
@@ -54,6 +104,34 @@
         <div>Results could be seen in the Console..!!</div>
 
         <div id="car-container">Loading cars...</div>
+
+        <div id="side-panel-overlay" onclick="closePanel()"></div>
+        <div id="side-panel">
+            <button class="close-btn" onclick="closePanel()">&times;</button>
+            <h2 id="panel-title">Car Details</h2>
+            <img id="panel-img" src="" alt="" class="car-image" />
+
+            <div class="detail-section">
+                <h3>Specifications</h3>
+                <p><strong>Engine:</strong> <span id="spec-engine"></span></p>
+                <p><strong>Horsepower:</strong> <span id="spec-hp"></span></p>
+                <p>
+                    <strong>Transmission:</strong> <span id="spec-trans"></span>
+                </p>
+                <p>
+                    <strong>Drivetrain:</strong> <span id="spec-drive"></span>
+                </p>
+            </div>
+
+            <div class="detail-section">
+                <h3>Manufacturer Info</h3>
+                <p><strong>Name:</strong> <span id="mfg-name"></span></p>
+                <p><strong>Country:</strong> <span id="mfg-country"></span></p>
+                <p>
+                    <strong>Founding Year:</strong> <span id="mfg-year"></span>
+                </p>
+            </div>
+        </div>
 
         <script>
             async function loadAllData() {
@@ -88,7 +166,7 @@
 
                     const card = document.createElement("div");
                     card.className = "car-card";
-
+                    card.onclick = () => openPanel(car, mfg);
                     card.innerHTML = `
                                <img src="/img/${car.image}" alt="${car.name}" class="car-image" onerror="this.style.display='none'">
                                <div class="car-title">${car.year} ${car.name}</div>
@@ -99,7 +177,46 @@
                     container.appendChild(card);
                 });
             }
+            function openPanel(car, mfg) {
+                document.getElementById("panel-title").innerText =
+                    `${car.year} ${car.name}`;
+                document.getElementById("panel-img").src = `/img/${car.image}`;
 
+                document.getElementById("spec-engine").innerText =
+                    car.specifications.engine;
+                document.getElementById("spec-hp").innerText =
+                    car.specifications.horsepower;
+                document.getElementById("spec-trans").innerText =
+                    car.specifications.transmission;
+                document.getElementById("spec-drive").innerText =
+                    car.specifications.drivetrain;
+
+                if (mfg) {
+                    document.getElementById("mfg-name").innerText = mfg.name;
+                    document.getElementById("mfg-country").innerText =
+                        mfg.country;
+                    document.getElementById("mfg-year").innerText =
+                        mfg.foundingYear;
+                }
+
+                document.getElementById("side-panel-overlay").style.display =
+                    "block";
+                // A delay to ensures the CSS transition animation plays
+                setTimeout(() => {
+                    document.getElementById("side-panel").classList.add("open");
+                }, 10);
+            }
+
+            function closePanel() {
+                // Sliding Panel away to close it
+                document.getElementById("side-panel").classList.remove("open");
+                // hiding overlay slide after particular time (300 sec currently)
+                setTimeout(() => {
+                    document.getElementById(
+                        "side-panel-overlay",
+                    ).style.display = "none";
+                }, 300);
+            }
             async function fetchCars() {
                 try {
                     console.log("Requesting Backend for Cars...");
