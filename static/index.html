@@ -41,7 +41,33 @@
                 }
             }
 
+            async function fetchManufacturers() {
+                try {
+                    console.log("Fetching Manufacturers...");
+                    const response = await fetch("/api/manufacturers");
+                    if (!response.ok) {
+                        throw new Error(
+                            `Http error: status: ${response.status}`,
+                        );
+                    }
+                    const manufacturers = await response.json();
+                    console.log(
+                        "Fetch manufacturers succesfully!",
+                        manufacturers,
+                    );
+
+                    if (manufacturers.length > 0) {
+                        console.log(
+                            `First manufacturer is ${manufacturers[0].name}`,
+                        );
+                    }
+                } catch (error) {
+                    console.log("Failed to fetch Manufacturers".error);
+                }
+            }
+
             fetchCars();
+            fetchManufacturers();
         </script>
     </body>
 </html>
