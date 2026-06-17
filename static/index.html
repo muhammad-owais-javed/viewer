@@ -38,6 +38,14 @@
                 color: #2c3e50;
                 margin-bottom: 10px;
             }
+
+            .car-image {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+                border-radius: 4px;
+                margin-bottom: 10px;
+            }
         </style>
     </head>
     <body>
@@ -82,6 +90,7 @@
                     card.className = "car-card";
 
                     card.innerHTML = `
+                               <img src="/img/${car.image}" alt="${car.name}" class="car-image" onerror="this.style.display='none'">
                                <div class="car-title">${car.year} ${car.name}</div>
                                <div><strong>Make:</strong> ${mfg ? mfg.name : "Unknown"}</div>
                                <div><strong>Category:</strong> ${cat ? cat.name : "Unknown"}</div>
