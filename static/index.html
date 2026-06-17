@@ -66,8 +66,27 @@
                 }
             }
 
+            async function fetchCategories() {
+                try {
+                    console.log("Fetching Categories...");
+                    const response = await fetch("/api/categories");
+                    if (!response.ok) {
+                        throw new Error(
+                            `Http error: status: ${response.status}`,
+                        );
+                    }
+                    const categories = await response.json();
+                    console.log("Fetch categories successfully", categories);
+                    if (categories.length > 0) {
+                        console.log(`First category is ${categories[0].name}`);
+                    }
+                } catch (error) {
+                    console.log("Failed to fetch Categories", error);
+                }
+            }
             fetchCars();
             fetchManufacturers();
+            fetchCategories();
         </script>
     </body>
 </html>
