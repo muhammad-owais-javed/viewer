@@ -15,5 +15,33 @@
     <body>
         <h1>Welcome to the Cars Viewer!</h1>
         <p>Our Go server is successfully serving this HTML file.</p>
+        <div>Results could be seen in the Console..!!</div>
+        <script>
+            async function fetchCars() {
+                try {
+                    console.log("Requesting Backend for Cars...");
+
+                    const response = await fetch("/api/cars");
+                    if (!response.ok) {
+                        throw new Error(
+                            `Http error! status: ${response.status}`,
+                        );
+                    }
+                    const cars = await response.json();
+
+                    console.log("Fetching Cars Successful!", cars);
+
+                    if (cars.length > 0) {
+                        console.log(
+                            `The first car is a ${cars[0].year}, ${cars[0].name}`,
+                        );
+                    }
+                } catch (error) {
+                    console.log("Failed to fetch cars", error);
+                }
+            }
+
+            fetchCars();
+        </script>
     </body>
 </html>
