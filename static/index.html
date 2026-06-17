@@ -10,13 +10,87 @@
                 text-align: center;
                 margin-top: 50px;
             }
+
+            #car-container {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .car-card {
+                background: white;
+                border-radius: 8px;
+                padding: 20px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+            .car-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            .car-title {
+                font-size: 1.2em;
+                font-weight: bold;
+                color: #2c3e50;
+                margin-bottom: 10px;
+            }
         </style>
     </head>
     <body>
         <h1>Welcome to the Cars Viewer!</h1>
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
+
+        <div id="car-container">Loading cars...</div>
+
         <script>
+            async function loadAllData() {
+                try {
+                    const [carsRes, mfgRes, catRes] = await Promise.all([
+                        fetch("/api/cars"),
+                        fetch("/api/manufacturers"),
+                        fetch("/api/categories"),
+                    ]);
+
+                    const cars = await carsRes.json();
+                    const manufacturers = await mfgRes.json();
+                    const categories = await catRes.json();
+
+                    renderCars(cars, manufacturers, categories);
+                } catch (error) {
+                    console.log("Failed to load all Data", error);
+                    document.getElementById("car-container").innerHTML =
+                        "<p>Error loading data.</p>";
+                }
+            }
+
+            function renderCars(cars, manufacturers, categories) {
+                const container = document.getElementById("car-container");
+                container.innerHTML = "";
+
+                cars.forEach((car) => {
+                    const mfg = manufacturers.find(
+                        (m) => m.id === car.manufacturerId,
+                    );
+                    const cat = categories.find((c) => c.id === car.categoryId);
+
+                    const card = document.createElement("div");
+                    card.className = "car-card";
+
+                    card.innerHTML = `
+                               <div class="car-title">${car.year} ${car.name}</div>
+                               <div><strong>Make:</strong> ${mfg ? mfg.name : "Unknown"}</div>
+                               <div><strong>Category:</strong> ${cat ? cat.name : "Unknown"}</div>
+                           `;
+
+                    container.appendChild(card);
+                });
+            }
+
             async function fetchCars() {
                 try {
                     console.log("Requesting Backend for Cars...");
@@ -87,6 +161,7 @@
             fetchCars();
             fetchManufacturers();
             fetchCategories();
+            loadAllData();
         </script>
     </body>
 </html>
