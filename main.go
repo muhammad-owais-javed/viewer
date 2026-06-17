@@ -47,6 +47,9 @@ func main() {
 	http.HandleFunc("/api/manufacturers", manufacturersHandler)
 	http.HandleFunc("/api/categories", categoriesHandler)
 
+	imageHandler := http.FileServer(http.Dir("api/img"))
+	http.Handle("/img/", http.StripPrefix("/img/", imageHandler))
+
 	port := ":8080"
 	fmt.Printf("Starting server on http://localhost%s\n", port)
 
