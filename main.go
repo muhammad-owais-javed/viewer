@@ -46,6 +46,7 @@ func main() {
 	http.HandleFunc("/api/cars", carsHandler)
 	http.HandleFunc("/api/manufacturers", manufacturersHandler)
 	http.HandleFunc("/api/categories", categoriesHandler)
+	http.HandleFunc("/api/cars/", carByIDHandler)
 
 	imageHandler := http.FileServer(http.Dir("api/img"))
 	http.Handle("/img/", http.StripPrefix("/img/", imageHandler))
@@ -100,5 +101,17 @@ func categoriesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(categories)
+
+}
+
+func carByIDHandler(w http.ResponseWriter, r *http.Request) {
+    id := r.URL.Path[len("/api/cars/"):]
+	car, err := lib.GetModelByID(id)
+	if err != nil {
+		http.Error(w, "Failed to fetch car", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(car)
 
 }

@@ -58,3 +58,20 @@ func GetCategories() ([]Category, error) {
 	}
 	return categories, err
 }
+
+func GetModelByID(id string) (CarModel, error) {
+
+	resp, err := http.Get(NodeAPIURL + "/models/" + id) 
+	if err != nil {
+		return CarModel{}, fmt.Errorf("Failed to fetch models: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var car CarModel
+
+	err = json.NewDecoder(resp.Body).Decode(&car)
+	if err != nil {
+		return CarModel{}, fmt.Errorf("Failed to decode JSON: %w", err)
+	}
+	return car, err
+}
