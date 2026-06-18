@@ -70,15 +70,38 @@ func homeLander(w http.ResponseWriter, r *http.Request) {
 }
 
 func carsHandler(w http.ResponseWriter, r *http.Request) {
+    cars, err := lib.GetModel()
+    if err != nil {
+        http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
+        return
+    }
+    
+    category := r.URL.Query().Get("category")
+    fmt.Println("category filter:", category)
 
-	cars, err := lib.GetModel()
-	if err != nil {
-		http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
-		return
+    categories, err := lib.GetCategories()
+    if err != nil {
+        http.Error(w, "Failed to fetch categories", http.StatusInternalServerError)
+        return
+    }
+    categoryID := 0
+    for _, cat := range categories {
+        if cat.Name == category {
+            categoryID = cat.ID
+        }
+    }
+    fmt.Println("category ID found:", categoryID)
+	if category != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			if car.CategoryID == categoryID {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
 	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(cars)
-
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(cars)
 }
 
 func manufacturersHandler(w http.ResponseWriter, r *http.Request) {
