@@ -8,6 +8,11 @@ import (
 	"viewer/lib"
 )
 
+type UserEvent struct {
+	CarID  int    `json:"carId"`
+	Action string `json:"action"`
+}
+
 func main() {
 
 	// This part is for Testing API
