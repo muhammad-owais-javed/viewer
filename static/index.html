@@ -100,6 +100,14 @@
     </head>
     <body>
         <h1>Welcome to the Cars Viewer!</h1>
+            <select id="category-filter">
+                <option value="">All Categories</option>
+                <option value="SUV">SUV</option>
+                <option value="Sedan">Sedan</option>
+                <option value="Truck">Truck</option>
+                <option value="Hatchback">Hatchback</option>
+                <option value="Coupe">Coupe</option>
+            </select>
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
 
@@ -134,6 +142,9 @@
         </div>
 
         <script>
+            let manufacturers = [];
+            let categories = [];
+
             async function loadAllData() {
                 try {
                     const [carsRes, mfgRes, catRes] = await Promise.all([
@@ -143,8 +154,8 @@
                     ]);
 
                     const cars = await carsRes.json();
-                    const manufacturers = await mfgRes.json();
-                    const categories = await catRes.json();
+                    manufacturers = await mfgRes.json();
+                    categories = await catRes.json();
 
                     renderCars(cars, manufacturers, categories);
                 } catch (error) {
@@ -288,6 +299,14 @@
             fetchManufacturers();
             fetchCategories();
             loadAllData();
+
+            document.getElementById("category-filter").onchange = function() {
+                let category = this.value
+                fetch(`/api/cars?category=${category}`)
+                    .then(res => res.json())
+                    .then(cars => renderCars(cars, manufacturers, categories))
+            }
+            
         </script>
     </body>
 </html>
