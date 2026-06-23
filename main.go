@@ -101,7 +101,8 @@ func homeLander(w http.ResponseWriter, r *http.Request) {
 func carsHandler(w http.ResponseWriter, r *http.Request) {
 	cars, err := lib.GetModel()
 	if err != nil {
-		http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
+		serveError500(w, r)
+		//http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
 		return
 	}
 
