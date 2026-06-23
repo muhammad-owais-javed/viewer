@@ -28,36 +28,36 @@ func main() {
 	go eventWorker()
 
 	// This part is for Testing API
-	// cars, err := lib.GetModel()
-	// if err != nil {
-	// 	log.Printf("Error fetching cars: %w\n", err)
-	// } else {
-	// 	fmt.Printf("Success! Fetched %d cars.\n", len(cars))
-	// 	if len(cars) > 0 {
-	// 		firstCar := cars[0]
-	// 		fmt.Printf("The first car is a %d %s with a %s engine.\n", firstCar.Year, firstCar.Name, firstCar.Specifications.Engine)
-	// 	}
-	// }
+	cars, err := lib.GetModel()
+	if err != nil {
+		log.Printf("Error fetching cars: %w\n", err)
+	} else {
+		fmt.Printf("Success! Fetched %d cars.\n", len(cars))
+		if len(cars) > 0 {
+			firstCar := cars[0]
+			fmt.Printf("The first car is a %d %s with a %s engine.\n", firstCar.Year, firstCar.Name, firstCar.Specifications.Engine)
+		}
+	}
 
-	// manufacturers, err := lib.GetManufacturers()
-	// if err != nil {
-	// 	log.Printf("Error fetching cars: %w\n", err)
-	// } else {
-	// 	if len(manufacturers) > 0 {
-	// 		fmt.Printf("Success! Fetched %d manufactureres.\n", len(manufacturers))
-	// 		fmt.Printf("First manufacturer: %s (%s)\n", manufacturers[0].Name, manufacturers[0].Country)
-	// 	}
-	// }
+	manufacturers, err := lib.GetManufacturers()
+	if err != nil {
+		log.Printf("Error fetching cars: %w\n", err)
+	} else {
+		if len(manufacturers) > 0 {
+			fmt.Printf("Success! Fetched %d manufactureres.\n", len(manufacturers))
+			fmt.Printf("First manufacturer: %s (%s)\n", manufacturers[0].Name, manufacturers[0].Country)
+		}
+	}
 
-	// categories, err := lib.GetCategories()
-	// if err != nil {
-	// 	log.Printf("Error fetching cars: %w\n", err)
-	// } else {
-	// 	if len(categories) > 0 {
-	// 		fmt.Printf("Success! Fetched %d categories.\n", len(categories))
-	// 		fmt.Printf("First category: %s\n", categories[0].Name)
-	// 	}
-	// }
+	categories, err := lib.GetCategories()
+	if err != nil {
+		log.Printf("Error fetching cars: %w\n", err)
+	} else {
+		if len(categories) > 0 {
+			fmt.Printf("Success! Fetched %d categories.\n", len(categories))
+			fmt.Printf("First category: %s\n", categories[0].Name)
+		}
+	}
 
 	http.HandleFunc("/", homeLander)
 	http.HandleFunc("/api/cars", carsHandler)
@@ -81,9 +81,19 @@ func main() {
 
 }
 
+func serveError500(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusInternalServerError)
+	http.ServeFile(w, r, "static/500.html")
+}
+
 func homeLander(w http.ResponseWriter, r *http.Request) {
 
 	//fmt.Fprintln(w, "Fetch Car viewer API")
+	if r.URL.Path != "/" {
+		w.WriteHeader(http.StatusNotFound)
+		http.ServeFile(w, r, "static/404.html")
+		return
+	}
 	http.ServeFile(w, r, "static/index.html")
 
 }
