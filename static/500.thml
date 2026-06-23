@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>500 - Server Error</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; }
+        h1 { font-size: 50px; color: #f39c12; }
+        p { font-size: 20px; color: #333; }
+    </style>
+</head>
+<body>
+    <h1>500</h1>
+    <p>Yikes! Something went wrong on our end.</p>
+    <p>Don't worry, we are trying fixing behind the scenes!</p>
+    <p>Please try refreshing the page in a few minutes.</p>
+</body>
+</html>
