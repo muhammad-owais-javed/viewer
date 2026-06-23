@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 	"viewer/lib"
 )
 
@@ -13,44 +14,57 @@ type UserEvent struct {
 	Action string `json:"action"`
 }
 
+var eventChannel = make(chan UserEvent, 100) // 100 means a buffered channel can hold up to 100 events at a time
+
+func eventWorker() {
+	for event := range eventChannel {
+		time.Sleep(1 * time.Second)
+		fmt.Printf("[Async Event Processed] Action: '%s' on Car ID: %d\n", event.Action, event.CarID)
+	}
+}
+
 func main() {
 
+	go eventWorker()
+
 	// This part is for Testing API
-	cars, err := lib.GetModel()
-	if err != nil {
-		log.Printf("Error fetching cars: %w\n", err)
-	} else {
-		fmt.Printf("Success! Fetched %d cars.\n", len(cars))
-		if len(cars) > 0 {
-			firstCar := cars[0]
-			fmt.Printf("The first car is a %d %s with a %s engine.\n", firstCar.Year, firstCar.Name, firstCar.Specifications.Engine)
-		}
-	}
+	// cars, err := lib.GetModel()
+	// if err != nil {
+	// 	log.Printf("Error fetching cars: %w\n", err)
+	// } else {
+	// 	fmt.Printf("Success! Fetched %d cars.\n", len(cars))
+	// 	if len(cars) > 0 {
+	// 		firstCar := cars[0]
+	// 		fmt.Printf("The first car is a %d %s with a %s engine.\n", firstCar.Year, firstCar.Name, firstCar.Specifications.Engine)
+	// 	}
+	// }
 
-	manufacturers, err := lib.GetManufacturers()
-	if err != nil {
-		log.Printf("Error fetching cars: %w\n", err)
-	} else {
-		if len(manufacturers) > 0 {
-			fmt.Printf("Success! Fetched %d manufactureres.\n", len(manufacturers))
-			fmt.Printf("First manufacturer: %s (%s)\n", manufacturers[0].Name, manufacturers[0].Country)
-		}
-	}
+	// manufacturers, err := lib.GetManufacturers()
+	// if err != nil {
+	// 	log.Printf("Error fetching cars: %w\n", err)
+	// } else {
+	// 	if len(manufacturers) > 0 {
+	// 		fmt.Printf("Success! Fetched %d manufactureres.\n", len(manufacturers))
+	// 		fmt.Printf("First manufacturer: %s (%s)\n", manufacturers[0].Name, manufacturers[0].Country)
+	// 	}
+	// }
 
-	categories, err := lib.GetCategories()
-	if err != nil {
-		log.Printf("Error fetching cars: %w\n", err)
-	} else {
-		if len(categories) > 0 {
-			fmt.Printf("Success! Fetched %d categories.\n", len(categories))
-			fmt.Printf("First category: %s\n", categories[0].Name)
-		}
-	}
+	// categories, err := lib.GetCategories()
+	// if err != nil {
+	// 	log.Printf("Error fetching cars: %w\n", err)
+	// } else {
+	// 	if len(categories) > 0 {
+	// 		fmt.Printf("Success! Fetched %d categories.\n", len(categories))
+	// 		fmt.Printf("First category: %s\n", categories[0].Name)
+	// 	}
+	// }
 
 	http.HandleFunc("/", homeLander)
 	http.HandleFunc("/api/cars", carsHandler)
 	http.HandleFunc("/api/manufacturers", manufacturersHandler)
 	http.HandleFunc("/api/categories", categoriesHandler)
+
+	http.HandleFunc("/api/events", eventsHandler)
 
 	imageHandler := http.FileServer(http.Dir("api/img"))
 	http.Handle("/img/", http.StripPrefix("/img/", imageHandler))
@@ -129,4 +143,24 @@ func categoriesHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(categories)
 
+}
+
+func eventsHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var event UserEvent
+	err := json.NewDecoder(r.Body).Decode(&event)
+	if err != nil {
+		http.Error(w, "Bad Request", http.StatusBadRequest)
+		return
+	}
+
+	// Passing the event to the next channel
+	eventChannel <- event
+
+	// for informting frontend that we recieved and accepted the request succesfully
+	w.WriteHeader(http.StatusAccepted)
 }
