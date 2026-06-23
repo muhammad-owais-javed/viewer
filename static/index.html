@@ -100,14 +100,14 @@
     </head>
     <body>
         <h1>Welcome to the Cars Viewer!</h1>
-            <select id="category-filter">
-                <option value="">All Categories</option>
-                <option value="SUV">SUV</option>
-                <option value="Sedan">Sedan</option>
-                <option value="Truck">Truck</option>
-                <option value="Hatchback">Hatchback</option>
-                <option value="Coupe">Coupe</option>
-            </select>
+        <select id="category-filter">
+            <option value="">All Categories</option>
+            <option value="SUV">SUV</option>
+            <option value="Sedan">Sedan</option>
+            <option value="Truck">Truck</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Coupe">Coupe</option>
+        </select>
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
 
@@ -189,6 +189,15 @@
                 });
             }
             function openPanel(car, mfg) {
+                fetch("api/events", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        carID: car.ID,
+                        action: "view_details",
+                    }),
+                }).catch((err) => console.error("Failed to send event:", err));
+
                 document.getElementById("panel-title").innerText =
                     `${car.year} ${car.name}`;
                 document.getElementById("panel-img").src = `/img/${car.image}`;
@@ -300,13 +309,14 @@
             fetchCategories();
             loadAllData();
 
-            document.getElementById("category-filter").onchange = function() {
-                let category = this.value
+            document.getElementById("category-filter").onchange = function () {
+                let category = this.value;
                 fetch(`/api/cars?category=${category}`)
-                    .then(res => res.json())
-                    .then(cars => renderCars(cars, manufacturers, categories))
-            }
-            
+                    .then((res) => res.json())
+                    .then((cars) =>
+                        renderCars(cars, manufacturers, categories),
+                    );
+            };
         </script>
     </body>
 </html>
