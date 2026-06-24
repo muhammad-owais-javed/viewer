@@ -224,7 +224,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        carId: car.ID,
+                        carId: car.id,
                         action: "view_details",
                     }),
                 }).catch((err) => console.error("Failed to send event:", err));
