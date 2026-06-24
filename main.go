@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 	"viewer/lib"
+	"sync"
 )
 
 type UserEvent struct {
@@ -16,8 +17,25 @@ type UserEvent struct {
 
 var eventChannel = make(chan UserEvent, 100) // 100 means a buffered channel can hold up to 100 events at a time
 
+// Mux (Mutual Exclusion lock), we are using it to avoid race condition
+var (
+	categoryClicks = make(map[int]int)
+	clicksMutex sync.Mutex
+)
+
 func eventWorker() {
 	for event := range eventChannel {
+		cars, err := lib.GetModel()
+		if err == nil {
+			for _, car := range cars {
+				if car.ID == event.CarID {
+					clicksMutex.Lock()
+					categoryClicks[car.CategoryID]++
+					clicksMutex.Unlock()
+					break
+				}
+			}
+		}
 		time.Sleep(1 * time.Second)
 		fmt.Printf("[Async Event Processed] Action: '%s' on Car ID: %d\n", event.Action, event.CarID)
 	}
@@ -65,6 +83,8 @@ func main() {
 	http.HandleFunc("/api/categories", categoriesHandler)
 
 	http.HandleFunc("/api/events", eventsHandler)
+
+	http.HandleFunc("/api/recommendations", recommendationsHandler)
 
 	imageHandler := http.FileServer(http.Dir("api/img"))
 	http.Handle("/img/", http.StripPrefix("/img/", imageHandler))
@@ -174,4 +194,36 @@ func eventsHandler(w http.ResponseWriter, r *http.Request) {
 
 	// for informting frontend that we recieved and accepted the request succesfully
 	w.WriteHeader(http.StatusAccepted)
+}
+
+func recommendationsHandler(w http.ResponseWriter, r *http.Request) {
+
+	clicksMutex.Lock()
+
+	// Finding the most clicked category
+	bestCategory := -1
+	maxClicks := 0
+	for catID, clicks := range categoryClicks {
+		if clicks > maxClicks {
+			maxClicks = clicks
+			bestCategory = catID
+		}
+	}
+
+	clicksMutex.Unlock()
+
+	var recommendedCars []lib.CarModel
+	if bestCategory != -1 {
+		cars, err := lib.GetModel()
+		if err == nil {
+			for _, car := range cars {
+				if car.CategoryID == bestCategory {
+					recommendedCars = append(recommendedCars, car)
+				}
+			}
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(recommendedCars)
 }
