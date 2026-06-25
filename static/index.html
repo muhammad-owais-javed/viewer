@@ -11,7 +11,10 @@
                 margin-top: 50px;
             }
 
-            h1 { text-align: center; color: #333; }
+            h1 {
+                text-align: center;
+                color: #333;
+            }
 
             #car-container {
                 display: grid;
@@ -114,17 +117,17 @@
                 max-width: 1200px;
                 margin: 0 auto;
             }
-
         </style>
     </head>
     <body>
         <h1>Welcome to the Cars Viewer!</h1>
 
         <div id="recommendation-section">
-        <h2 class="section-title" style="margin-top: 0;">Recommended for You</h2>
-        <div id="recommendation-container"></div>
+            <h2 class="section-title" style="margin-top: 0">
+                Recommended for You
+            </h2>
+            <div id="recommendation-container"></div>
         </div>
-
 
         <select id="category-filter">
             <option value="">All Categories</option>
@@ -134,6 +137,21 @@
             <option value="Hatchback">Hatchback</option>
             <option value="Coupe">Coupe</option>
         </select>
+
+        <select id="manufacturer-filter">
+            <option value="">All Manufacturers</option>
+            <option value="Toyota">Toyota</option>
+            <option value="Honda">Honda</option>
+            <option value="BMW">BMW</option>
+            <option value="Audi">Audi</option>
+            <option value="Mercedes-Benz">Mercedes-Benz</option>
+            <option value="Ford">Ford</option>
+            <option value="Chevrolet">Chevrolet</option>
+            <option value="Hyundai">Hyundai</option>
+            <option value="Lexus">Lexus</option>
+            <option value="Nissan">Nissan</option>
+        </select>
+
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
 
@@ -183,7 +201,12 @@
                     manufacturers = await mfgRes.json();
                     categories = await catRes.json();
 
-                    renderCars(cars, manufacturers, categories, "car-container");
+                    renderCars(
+                        cars,
+                        manufacturers,
+                        categories,
+                        "car-container",
+                    );
                 } catch (error) {
                     console.log("Failed to load all Data", error);
                     document.getElementById("car-container").innerHTML =
@@ -198,7 +221,6 @@
                 container.innerHTML = "";
 
                 if (!cars) return;
-
 
                 cars.forEach((car) => {
                     const mfg = manufacturers.find(
@@ -267,9 +289,8 @@
                         "side-panel-overlay",
                     ).style.display = "none";
                 }, 300);
-                
-                setTimeout(fetchRecommendations, 600);
 
+                setTimeout(fetchRecommendations, 600);
             }
             async function fetchCars() {
                 try {
@@ -345,34 +366,62 @@
                     const recommendedCars = await response.json();
 
                     if (recommendedCars && recommendedCars.length > 0) {
-                        document.getElementById("recommendation-section").style.display = "block";
+                        document.getElementById(
+                            "recommendation-section",
+                        ).style.display = "block";
                         renderCars(
                             recommendedCars.slice(0, 3),
                             manufacturers,
                             categories,
-                            "recommendation-container"
+                            "recommendation-container",
                         );
                     }
                 } catch (error) {
                     console.log("Failed to fetch recommendations", error);
                 }
-                
             }
             fetchCars();
             fetchManufacturers();
             fetchCategories();
             loadAllData();
-            fetchRecommendations(); 
-
+            fetchRecommendations();
 
             document.getElementById("category-filter").onchange = function () {
                 let category = this.value;
-                fetch(`/api/cars?category=${category}`)
+                let manufacturer = document.getElementById(
+                    "manufacturer-filter",
+                ).value;
+                fetch(
+                    `/api/cars?category=${category}&manufacturer=${manufacturer}`,
+                )
                     .then((res) => res.json())
                     .then((cars) =>
-                        renderCars(cars, manufacturers, categories, "car-container"),
+                        renderCars(
+                            cars,
+                            manufacturers,
+                            categories,
+                            "car-container",
+                        ),
                     );
             };
+            document.getElementById("manufacturer-filter").onchange =
+                function () {
+                    let category =
+                        document.getElementById("category-filter").value;
+                    let manufacturer = this.value;
+                    fetch(
+                        `/api/cars?category=${category}&manufacturer=${manufacturer}`,
+                    )
+                        .then((res) => res.json())
+                        .then((cars) =>
+                            renderCars(
+                                cars,
+                                manufacturers,
+                                categories,
+                                "car-container",
+                            ),
+                        );
+                };
         </script>
     </body>
 </html>
