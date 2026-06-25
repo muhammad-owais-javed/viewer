@@ -8,6 +8,7 @@ import (
 	"time"
 	"viewer/lib"
 	"sync"
+	"strings"
 )
 
 type UserEvent struct {
@@ -150,6 +151,41 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		cars = filtered
 	}
+		//filtering by manufacturer
+	manufacturer := r.URL.Query().Get("manufacturer")
+	manufacturers, err := lib.GetManufacturers()
+	if err != nil {
+		http.Error(w, "Failed to fetch manufacturers", http.StatusInternalServerError)
+		return
+	}
+	manufacturerID := 0
+	for _, mfg := range manufacturers {
+		if mfg.Name == manufacturer {
+			manufacturerID = mfg.ID
+		}
+	}
+	if manufacturer != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			if car.ManufacturerID == manufacturerID {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
+	//filter by engine type 
+	engineType := r.URL.Query().Get("engine")
+	if engineType != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			parts := strings.Split(car.Specifications.Engine, " ")
+			if len(parts) >= 2 && parts[1] == engineType {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(cars)
 }
