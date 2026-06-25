@@ -210,7 +210,7 @@
         </div>
 
         <script>
-            let allcars = [];
+            let allCars = [];
             let manufacturers = [];
             let categories = [];
             let compareList = [];
@@ -302,11 +302,11 @@
                     ]);
 
                     //const cars = await carsRes.json();
-                    allcars = await carsRes.json();
+                    allCars = await carsRes.json();
                     manufacturers = await mfgRes.json();
                     categories = await catRes.json();
 
-                    renderCars(allcars, manufacturers, categories, "car-container");
+                    renderCars(allCars, manufacturers, categories, "car-container");
                 } catch (error) {
                     console.log("Failed to load all Data", error);
                     document.getElementById("car-container").innerHTML =
@@ -500,7 +500,7 @@
                 //         renderCars(cars, manufacturers, categories, "car-container"),
                 //     );
 
-                const selectedCategory = this.value;
+                const selectedCategoryName = this.value;
                 if (selectedCategoryName === "") {
                     renderCars(allCars, manufacturers, categories, "car-container");
                     return;
