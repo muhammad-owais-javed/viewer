@@ -210,9 +210,10 @@
         </div>
 
         <script>
+            let allcars = [];
             let manufacturers = [];
             let categories = [];
-            let compareList = []
+            let compareList = [];
 
              function toggleCompare(carId, buttonElement) {
                 // If the car is already in the list, remove it
@@ -300,11 +301,12 @@
                         fetch("/api/categories"),
                     ]);
 
-                    const cars = await carsRes.json();
+                    //const cars = await carsRes.json();
+                    allcars = await carsRes.json();
                     manufacturers = await mfgRes.json();
                     categories = await catRes.json();
 
-                    renderCars(cars, manufacturers, categories, "car-container");
+                    renderCars(allcars, manufacturers, categories, "car-container");
                 } catch (error) {
                     console.log("Failed to load all Data", error);
                     document.getElementById("car-container").innerHTML =
@@ -490,12 +492,25 @@
 
 
             document.getElementById("category-filter").onchange = function () {
-                let category = this.value;
-                fetch(`/api/cars?category=${category}`)
-                    .then((res) => res.json())
-                    .then((cars) =>
-                        renderCars(cars, manufacturers, categories, "car-container"),
-                    );
+                
+                // let category = this.value;
+                // fetch(`/api/cars?category=${category}`)
+                //     .then((res) => res.json())
+                //     .then((cars) =>
+                //         renderCars(cars, manufacturers, categories, "car-container"),
+                //     );
+
+                const selectedCategory = this.value;
+                if (selectedCategoryName === "") {
+                    renderCars(allCars, manufacturers, categories, "car-container");
+                    return;
+                }
+
+                const categoryObj = categories.find(c => c.name === selectedCategoryName);
+                if (categoryObj) {
+                    const filteredCars = allCars.filter(car => car.categoryId === categoryObj.id);
+                    renderCars(filteredCars, manufacturers, categories, "car-container");
+                }
             };
         </script>
     </body>
