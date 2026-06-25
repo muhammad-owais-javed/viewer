@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"sync"
 	"time"
 	"viewer/lib"
-	"sync"
 )
 
 type UserEvent struct {
@@ -20,7 +20,7 @@ var eventChannel = make(chan UserEvent, 100) // 100 means a buffered channel can
 // Mux (Mutual Exclusion lock), we are using it to avoid race condition
 var (
 	categoryClicks = make(map[int]int)
-	clicksMutex sync.Mutex
+	clicksMutex    sync.Mutex
 )
 
 func eventWorker() {
@@ -125,10 +125,8 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		//http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
 		return
 	}
-
 	category := r.URL.Query().Get("category")
 	fmt.Println("category filter:", category)
-
 	categories, err := lib.GetCategories()
 	if err != nil {
 		http.Error(w, "Failed to fetch categories", http.StatusInternalServerError)
@@ -145,6 +143,28 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		var filtered []lib.CarModel
 		for _, car := range cars {
 			if car.CategoryID == categoryID {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
+	//filtering by manufacturer
+	manufacturer := r.URL.Query().Get("manufacturer")
+	manufacturers, err := lib.GetManufacturers()
+	if err != nil {
+		http.Error(w, "Failed to fetch manufacturers", http.StatusInternalServerError)
+		return
+	}
+	manufacturerID := 0
+	for _, mfg := range manufacturers {
+		if mfg.Name == manufacturer {
+			manufacturerID = mfg.ID
+		}
+	}
+	if manufacturer != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			if car.ManufacturerID == manufacturerID {
 				filtered = append(filtered, car)
 			}
 		}
