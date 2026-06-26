@@ -227,6 +227,19 @@
             <option value="Nissan">Nissan</option>
         </select>
 
+        <select id="year-filter">
+            <option value="">All Years</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+        </select>
+
+        <select id="drivetrain-filter">
+            <option value="">All Drivetrains</option>
+            <option value="Front-Wheel Drive">FWD</option>
+            <option value="Rear-Wheel Drive">RWD</option>
+            <option value="All-Wheel Drive">AWD</option>
+        </select>
+
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
 
@@ -560,6 +573,9 @@
             document.getElementById("manufacturer-filter").onchange =
                 applyFilters;
             document.getElementById("engine-filter").onchange = applyFilters;
+            document.getElementById("year-filter").onchange = applyFilters;
+            document.getElementById("drivetrain-filter").onchange =
+                applyFilters;
 
             function applyFilters() {
                 const category =
@@ -568,9 +584,12 @@
                     "manufacturer-filter",
                 ).value;
                 const engine = document.getElementById("engine-filter").value;
+                const year = document.getElementById("year-filter").value;
+                const drivetrain =
+                    document.getElementById("drivetrain-filter").value;
 
                 fetch(
-                    `/api/cars?category=${category}&manufacturer=${manufacturer}&engine=${engine}`,
+                    `/api/cars?category=${category}&manufacturer=${manufacturer}&engine=${engine}&year=${year}&drivetrain=${drivetrain}`,
                 )
                     .then((res) => res.json())
                     .then((cars) =>

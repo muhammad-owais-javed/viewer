@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -180,6 +181,29 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		for _, car := range cars {
 			parts := strings.Split(car.Specifications.Engine, " ")
 			if len(parts) >= 2 && parts[1] == engineType {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
+	// filter by year
+	year := r.URL.Query().Get("year")
+	if year != "" {
+		yearInt, _ := strconv.Atoi(year)
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			if car.Year == yearInt {
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
+	// filter by drivetrain
+	drivetrain := r.URL.Query().Get("drivetrain")
+	if drivetrain != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			if car.Specifications.Drivetrain == drivetrain {
 				filtered = append(filtered, car)
 			}
 		}
