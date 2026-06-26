@@ -209,6 +209,37 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		cars = filtered
 	}
+	// filter by engine volume
+	volumeMin := r.URL.Query().Get("volumeMin")
+	volumeMax := r.URL.Query().Get("volumeMax")
+
+	if volumeMin != "" || volumeMax != "" {
+		var filtered []lib.CarModel
+		for _, car := range cars {
+			parts := strings.Split(car.Specifications.Engine, " ")
+			if len(parts) >= 1 {
+				volumeStr := strings.TrimSuffix(parts[0], "L")
+				volume, err := strconv.ParseFloat(volumeStr, 64)
+				if err != nil {
+					continue
+				}
+				if volumeMin != "" {
+					min, _ := strconv.ParseFloat(volumeMin, 64)
+					if volume < min {
+						continue
+					}
+				}
+				if volumeMax != "" {
+					max, _ := strconv.ParseFloat(volumeMax, 64)
+					if volume > max {
+						continue
+					}
+				}
+				filtered = append(filtered, car)
+			}
+		}
+		cars = filtered
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(cars)

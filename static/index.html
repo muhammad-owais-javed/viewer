@@ -240,6 +240,21 @@
             <option value="All-Wheel Drive">AWD</option>
         </select>
 
+        <input
+            id="volume-min"
+            type="number"
+            placeholder="Min Volume (L)"
+            step="0.1"
+            min="0"
+        />
+        <input
+            id="volume-max"
+            type="number"
+            placeholder="Max Volume (L)"
+            step="0.1"
+            min="0"
+        />
+
         <p>Our Go server is successfully serving this HTML file.</p>
         <div>Results could be seen in the Console..!!</div>
 
@@ -576,6 +591,8 @@
             document.getElementById("year-filter").onchange = applyFilters;
             document.getElementById("drivetrain-filter").onchange =
                 applyFilters;
+            document.getElementById("volume-min").oninput = applyFilters;
+            document.getElementById("volume-max").oninput = applyFilters;
 
             function applyFilters() {
                 const category =
@@ -587,9 +604,11 @@
                 const year = document.getElementById("year-filter").value;
                 const drivetrain =
                     document.getElementById("drivetrain-filter").value;
+                const volumeMin = document.getElementById("volume-min").value;
+                const volumeMax = document.getElementById("volume-max").value;
 
                 fetch(
-                    `/api/cars?category=${category}&manufacturer=${manufacturer}&engine=${engine}&year=${year}&drivetrain=${drivetrain}`,
+                    `/api/cars?category=${category}&manufacturer=${manufacturer}&engine=${engine}&year=${year}&drivetrain=${drivetrain}&volumeMin=${volumeMin}&volumeMax=${volumeMax}`,
                 )
                     .then((res) => res.json())
                     .then((cars) =>
