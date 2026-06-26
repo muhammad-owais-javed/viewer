@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
+	"sync"
 	"time"
 	"viewer/lib"
-	"sync"
-	"strings"
 )
 
 type UserEvent struct {
@@ -21,7 +21,7 @@ var eventChannel = make(chan UserEvent, 100) // 100 means a buffered channel can
 // Mux (Mutual Exclusion lock), we are using it to avoid race condition
 var (
 	categoryClicks = make(map[int]int)
-	clicksMutex sync.Mutex
+	clicksMutex    sync.Mutex
 )
 
 func eventWorker() {
@@ -126,7 +126,7 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		//http.Error(w, "Failed to fetch cars", http.StatusInternalServerError)
 		return
 	}
-
+	// filter by category
 	category := r.URL.Query().Get("category")
 	fmt.Println("category filter:", category)
 
@@ -151,7 +151,7 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		cars = filtered
 	}
-		//filtering by manufacturer
+	//filter by manufacturer
 	manufacturer := r.URL.Query().Get("manufacturer")
 	manufacturers, err := lib.GetManufacturers()
 	if err != nil {
@@ -173,7 +173,7 @@ func carsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		cars = filtered
 	}
-	//filter by engine type 
+	// filter by engine type
 	engineType := r.URL.Query().Get("engine")
 	if engineType != "" {
 		var filtered []lib.CarModel
