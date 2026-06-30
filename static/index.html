@@ -220,7 +220,7 @@
             #recommendation-container,
             #car-container {
                 display: grid;
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
                 gap: 1.25rem;
             }
 
@@ -243,7 +243,7 @@
 
             .car-image {
                 width: 100%;
-                height: 140px;
+                height: 200px;
                 object-fit: cover;
                 display: block;
             }
@@ -364,7 +364,7 @@
 
             .panel-img {
                 width: 100%;
-                height: 200px;
+                height: auto;
                 object-fit: cover;
             }
 
